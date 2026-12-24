@@ -6,12 +6,12 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}body{background:#0a0a0a;color:#fff;padding-bottom:70px;user-select:none}.hidden{display:none}
 header{background:#000;border-bottom:2px solid #FFD700;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
-.logo{font-size:28px;font-weight:900;color:#FFD700}.logo small{font-size:15px;color:#fff;letter-spacing:2px;margin-left:6px}
+.logo{font-size:28px;font-weight:900;color:#FFD700;display:flex;align-items:center;justify-content:center;line-height:1}.logo small{font-size:15px;color:#fff;letter-spacing:2px;margin-left:6px}
 .topbar{background:#FFD700;color:#000;padding:6px;text-align:center;font-weight:800;font-size:13px}
-.icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-.icon-btn{background:#1c1c1c;color:#FFD700;width:42px;height:42px;border-radius:50%;border:0}
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid #2a2a2a;display:flex;z-index:50}.bottom-nav button{flex:1;background:none;border:0;color:#999;font-size:11px;padding:7px 0}.bottom-nav button.active{color:#FFD700}.bottom-nav .icon{display:block;margin:0 auto 2px}
-.container{max-width:900px;margin:auto;padding:10px}button{cursor:pointer;border:0;border-radius:8px;padding:12px 16px;font-weight:700}
+.icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex-shrink:0}
+.icon-btn{background:#1c1c1c;color:#FFD700;width:42px;height:42px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;padding:0}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid #2a2a2a;display:flex;z-index:50}.bottom-nav button{flex:1;background:none;border:0;color:#999;font-size:11px;padding:7px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.bottom-nav button.active{color:#FFD700}
+.container{max-width:900px;margin:auto;padding:10px}button{cursor:pointer;border:0;border-radius:8px;padding:12px 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
 .btn-yellow{background:#FFD700;color:#000}.btn-outline{background:none;color:#FFD700;border:2px solid #FFD700}.btn-white{background:#fff;color:#000}.btn-red{background:#c81e1e;color:#fff}.btn-green{background:#16a34a;color:#fff}
 .flex{display:flex;gap:8px;flex-wrap:wrap}input,select,textarea{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #333;background:#000;color:#fff;font-size:15px}
 label{font-size:12px;color:#FFD700;font-weight:700;text-transform:uppercase}
@@ -24,14 +24,14 @@ label{font-size:12px;color:#FFD700;font-weight:700;text-transform:uppercase}
 .card img.preview{margin:0;width:130px;height:170px;object-fit:cover;border-radius:0;flex-shrink:0}
 img.preview{width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin:8px 0}
 .time{color:#FFD700;font-size:12px;font-weight:700}
-.role-card{border:2px solid #333;border-radius:14px;padding:18px;text-align:center;margin:10px 0;background:#141414}.role-card .icon{width:40px;height:40px;color:#FFD700}
+.role-card{border:2px solid #333;border-radius:14px;padding:18px;text-align:center;margin:10px 0;background:#141414;display:flex;flex-direction:column;align-items:center;justify-content:center}.role-card .icon{width:40px;height:40px;color:#FFD700;margin:0 auto 8px}
 .stat-row{display:flex;gap:8px;margin:10px 0}.stat{flex:1;background:#000;border:1px solid #2a2a2a;border-radius:10px;padding:12px 4px;text-align:center}.stat b{display:block;color:#FFD700;font-size:18px}.stat span{font-size:11px;color:#999}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:14px;z-index:99}.modal.open{display:flex}
 .modal-box{background:#141414;width:100%;max-width:540px;border-radius:14px;padding:20px;border:1px solid #FFD700;max-height:92vh;overflow:auto}.close{float:right;font-size:22px}
 video{width:100%;border-radius:10px;background:#000}.video-wrap{position:relative}.watermark{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.65);color:#FFD700;padding:6px 10px;font-size:11px;font-weight:800;border-radius:6px;z-index:5}
-.video-box,.pay-box{background:#000;border:1px solid #FFD700;border-radius:12px;padding:16px;margin:12px 0;text-align:center}.pay-number{font-size:22px;font-weight:900;color:#FFD700}
+.video-box,.pay-box{background:#000;border:1px solid #FFD700;border-radius:12px;padding:16px;margin:12px 0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.video-box .icon{width:40px;height:40px;margin:0 auto 8px;color:#FFD700}.pay-number{font-size:22px;font-weight:900;color:#FFD700}
 .alert{background:#132a1a;border:1px solid #16a34a;padding:12px;border-radius:8px;margin:10px 0}.alert-warn{background:#2a1e00;border:1px solid #FFD700;padding:12px;border-radius:8px;margin:10px 0}.alert-error{background:#2a0f0f;border:1px solid #c81e1e;padding:12px;border-radius:8px;margin:10px 0}
-.progress{height:14px;background:#333;border-radius:10px;overflow:hidden;margin:10px 0}.progress-bar{height:100%;background:#FFD700;width:0}.progress-text{color:#FFD700;font-weight:800;text-align:center}
+.progress{height:14px;background:#333;border-radius:10px;overflow:hidden;margin:10px 0;width:100%}.progress-bar{height:100%;background:#FFD700;width:0}.progress-text{color:#FFD700;font-weight:800;text-align:center}
 .upload-preview{border:2px dashed #FFD700;border-radius:10px;padding:10px;margin:10px 0}
 .chat-box{background:#141414;border:1px solid #2a2a2a;border-radius:12px;padding:10px;margin:10px 0}.chat-msg{padding:7px 0;border-bottom:1px solid #222;font-size:14px}.chat-msg b{color:#FFD700}.chat-row{display:flex;gap:8px}.chat-row input{margin:0}.chat-row button{flex-shrink:0}
 </style></head><body>
@@ -49,6 +49,7 @@ function timeAgo(t){if(!t)return"";const s=Math.floor((Date.now()-t)/1000);if(s<
 const Security={sanitize:s=>!s?"":String(s).replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").trim().slice(0,800),hash:async t=>{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t+"KWATHU_SALT_2026"));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")},isPhone:p=>/^[0-9+\s]{9,13}$/.test(p),isExpired:tr=>!tr||!tr.approvedUntil||Date.now()>tr.approvedUntil,daysLeft:tr=>!tr||!tr.approvedUntil?0:Math.max(0,Math.ceil((tr.approvedUntil-Date.now())/86400000)),isFree:p=>p==="Part 1"};
 const OfflineDB={db:null,open(){return new Promise((res,rej)=>{const r=indexedDB.open("KwathuOfflineDB",1);r.onupgradeneeded=e=>{if(!e.target.result.objectStoreNames.contains("downloads"))e.target.result.createObjectStore("downloads",{keyPath:"id"})};r.onsuccess=e=>{this.db=e.target.result;res()};r.onerror=rej})},save(id,d){return new Promise(r=>{const q=this.db.transaction("downloads","readwrite").objectStore("downloads").put(d);q.onsuccess=r})},getAll(){return new Promise(r=>{const q=this.db.transaction("downloads").objectStore("downloads").getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])})},get(id){return new Promise(r=>{const q=this.db.transaction("downloads").objectStore("downloads").get(id);q.onsuccess=()=>r(q.result)})},delete(id){return new Promise(r=>{const t=this.db.transaction("downloads","readwrite");t.objectStore("downloads").delete(id);t.oncomplete=r})}};
 const Store={movies:[],translators:[],payments:[],customers:[],chat:[],downloads:[],search:"",page:"choose",role:localStorage.getItem("kwathu_role_final")||"",currentUser:localStorage.getItem("kwathu_cur_final")||"",isAdmin:localStorage.getItem("kwathu_admin_final")==="yes"};
+if(Store.role)Store.page=Store.role==="customer"?"home":Store.role;
 function compressImage(f){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,800/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.7))};img.onerror=()=>res("");img.src=u})}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -84,13 +85,14 @@ await ffmpegInstance.exec(["-i","input.mp4","-vf","scale=854:480:force_original_
 const d=await ffmpegInstance.readFile("output.mp4");return new File([new Blob([d.buffer],{type:"video/mp4"})],"compressed.mp4",{type:"video/mp4"})}
 
 const App={
-setRole(r){localStorage.setItem("kwathu_role_final",r);Store.role=r;Store.page=r==="customer"?"home":r;this.render();scrollTo(0,0)},
-switchRole(){if(!confirm("Switch role?"))return;["kwathu_role_final","kwathu_cur_final","kwathu_admin_final","kwathu_customer_final"].forEach(k=>localStorage.removeItem(k));Store.role="";Store.currentUser="";Store.isAdmin=false;Store.page="choose";this.render()},
-setPage(p){Store.page=p;this.render();scrollTo(0,0)},closeModal(){modal.classList.remove("open")},
+setRole(r){localStorage.setItem("kwathu_role_final",r);Store.role=r;Store.page=r==="customer"?"home":r;history.pushState({page:Store.page,role:r},"");this.render();scrollTo(0,0)},
+switchRole(){if(!confirm("Switch role?"))return;["kwathu_role_final","kwathu_cur_final","kwathu_admin_final","kwathu_customer_final"].forEach(k=>localStorage.removeItem(k));Store.role="";Store.currentUser="";Store.isAdmin=false;Store.page="choose";history.pushState({page:"choose",role:""},"");this.render()},
+setPage(p){if(Store.page===p)return;Store.page=p;history.pushState({page:p,role:Store.role},"");this.render();scrollTo(0,0)},
+closeModal(){modal.classList.remove("open");const v=modalContent.querySelector("video");if(v)v.pause()},
 scheduleRender(){if(document.activeElement&&document.activeElement.id==="chatInput")return;clearTimeout(renderTimer);renderTimer=setTimeout(()=>this.render(),80)},
 renderChat(){const el=document.getElementById("chatList");if(el)el.innerHTML=Store.chat.length?Store.chat.map(m=>`<div class="chat-msg"><b>${Security.sanitize(m.firstName)}:</b> ${Security.sanitize(m.text)}</div>`).join(""):"<p class='muted'>No messages yet</p>"},
 renderNav(){topIcons.innerHTML=Store.role?`<button class="icon-btn" onclick="App.switchRole()">${I.swap}</button>`:"";
-bottomNav.innerHTML=Store.role==="customer"?`<div class="bottom-nav"><button class="${Store.page==='home'?'active':''}" onclick="App.setPage('home')">${I.play}Movies</button><button class="${Store.page==='downloads'?'active':''}" onclick="App.setPage('downloads')">${I.download}Saved</button><button class="${Store.page==='about'?'active':''}" onclick="App.setPage('about')">${I.user}Me</button></div>`:Store.role==="translator"?`<div class="bottom-nav"><button class="active">${I.shop}My Shop</button></div>`:Store.role==="admin"?`<div class="bottom-nav"><button class="active">${I.shield}Admin</button></div>`:""},
+bottomNav.innerHTML=Store.role==="customer"?`<div class="bottom-nav"><button class="${Store.page==='home'?'active':''}" onclick="App.setPage('home')">${I.play}<span>Movies</span></button><button class="${Store.page==='downloads'?'active':''}" onclick="App.setPage('downloads')">${I.download}<span>Saved</span></button><button class="${Store.page==='about'?'active':''}" onclick="App.setPage('about')">${I.user}<span>Me</span></button></div>`:Store.role==="translator"?`<div class="bottom-nav"><button class="active">${I.shop}<span>My Shop</span></button></div>`:Store.role==="admin"?`<div class="bottom-nav"><button class="active">${I.shield}<span>Admin</span></button></div>`:""},
 render(){this.renderNav();const me=Store.translators.find(t=>t.phone===Store.currentUser);userBar.innerHTML=Store.role==="translator"&&me?Security.daysLeft(me)+" days left":"";userBar.classList.toggle("hidden",!userBar.innerHTML);
 root.innerHTML=!Store.role?Components.ChooseRole():Store.page==="downloads"?Components.Downloads():Store.page==="translator"?Components.Translator():Store.page==="admin"?Components.Admin():Store.page==="about"?Components.About():Components.Home();
 this.renderChat();if(Store.page==="downloads")this.refreshDownloads()},
@@ -130,7 +132,7 @@ compressedFile=null;alert("Live");this.render()}catch(e){uploadStatus.innerHTML=
 async deleteMovie(id){if(confirm("Delete?"))await db.collection("movies").doc(id).delete()},
 openMovie(id){const m=Store.movies.find(x=>x.id===id),free=Security.isFree(m.part),c=localStorage.getItem("kwathu_customer_final")||"",paid=Store.payments.find(p=>p.type==="movie"&&p.movieId===id&&p.status==="approved"&&(!c||p.from===c));
 modalContent.innerHTML=`<h2 style="color:#FFD700">${Security.sanitize(m.title)}</h2><p class="muted">${m.part} · ${Security.sanitize(m.ownerName||"")} · <span class="time">${timeAgo(m.createdAt)}</span></p>`+((free||paid)&&m.videoUrl?`<div class="video-wrap"><div class="watermark">KWATHU ${paid?Security.sanitize(paid.from):"FREE"}</div><video controls preload="metadata" controlsList="nodownload" disablePictureInPicture oncontextmenu="return false" src="${m.videoUrl}"></video></div><div id="downloadStatus"></div><button class="btn-green" style="width:100%;margin-top:10px" onclick="App.downloadInApp('${m.id}')">${I.download} Save Offline</button>`:`<div class="video-box">${I.lock}<p>K500</p></div><div class="pay-box"><p class="muted">Airtel ${Security.sanitize(m.ownerName)}</p><p class="pay-number">${Security.sanitize(m.transAirtel)}</p><p class="muted">Mpamba</p><p class="pay-number">${Security.sanitize(m.transMpamba)}</p></div><select id="payMethod"><option>Airtel Money</option><option>TNM Mpamba</option></select><input id="payPhone" placeholder="Your phone" value="${c}"><label>Proof</label><input id="payProof" type="file" accept="image/*"><button class="btn-yellow" style="width:100%" onclick="App.submitMoviePayment('${m.id}')">${I.check} I paid</button>`);
-modal.classList.add("open")},
+modal.classList.add("open");history.pushState({page:Store.page,role:Store.role,modal:true},"")},
 async submitMoviePayment(id){const p=payPhone.value.trim();if(!Security.isPhone(p))return alert("Phone");const m=Store.movies.find(x=>x.id===id);
 await db.collection("payments").add({type:"movie",movieId:id,from:p,to:m.owner,amount:500,method:payMethod.value,proof:payProof.files[0]?await compressImage(payProof.files[0]):"",status:"pending_translator",date:new Date().toLocaleString(),createdAt:Date.now()});
 const t=m.owner.replace(/\s/g,"");open("https://wa.me/"+(t.startsWith("265")?t:"265"+t.slice(1))+"?text="+encodeURIComponent("Paid K500 "+m.title+" "+p),"_blank");this.closeModal()},
@@ -172,6 +174,13 @@ About:()=>`<div class="container"><div class="box"><h2>KWATHU</h2><p class="mute
 document.addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("visibilitychange",()=>{if(document.hidden){const v=document.querySelector("video");if(v)v.pause()}});
 setInterval(()=>{const g=document.getElementById("movieGrid");if(g&&Store.page==="home")g.innerHTML=Components.movieCards()},60000);
+history.replaceState({page:Store.page,role:Store.role},"");
+window.onpopstate=e=>{
+if(modal.classList.contains("open")){App.closeModal();return}
+if(e.state&&e.state.page){Store.page=e.state.page;Store.role=e.state.role||"";if(Store.role)localStorage.setItem("kwathu_role_final",Store.role);else localStorage.removeItem("kwathu_role_final");App.render();scrollTo(0,0)}
+else if(Store.page!=="home"&&Store.role==="customer"){Store.page="home";App.render()}
+else if(Store.role){Store.role="";Store.page="choose";localStorage.removeItem("kwathu_role_final");App.render()}
+};
 ["movies","translators","payments","customers"].forEach(n=>db.collection(n).onSnapshot(s=>{Store[n]=s.docs.map(d=>({id:d.id,...d.data()}));App.scheduleRender()}));
 db.collection("chat").orderBy("createdAt","desc").limit(10).onSnapshot(s=>{Store.chat=s.docs.map(d=>d.data()).reverse();App.renderChat()});
 App.render();
