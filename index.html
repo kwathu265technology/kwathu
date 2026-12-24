@@ -84,7 +84,6 @@ if(!ffmpegInstance){ffmpegInstance=new FFmpeg();ffmpegInstance.on("progress",({p
 await ffmpegInstance.writeFile("input.mp4",await fetchFile(file));
 await ffmpegInstance.exec(["-i","input.mp4","-vf","scale=854:480:force_original_aspect_ratio=decrease","-c:v","libx264","-preset","veryfast","-crf","28","-b:v","800k","-maxrate","900k","-bufsize","1800k","-c:a","aac","-b:a","96k","-movflags","+faststart","-y","output.mp4"]);
 const d=await ffmpegInstance.readFile("output.mp4");return new File([new Blob([d.buffer],{type:"video/mp4"})],"compressed.mp4",{type:"video/mp4"})}
-
 const App={
 setRole(r){localStorage.setItem("kwathu_role_final",r);Store.role=r;Store.page=r==="customer"?"home":r;history.pushState({page:Store.page,role:r},"");this.render();scrollTo(0,0)},
 switchRole(){if(!confirm("Switch role?"))return;["kwathu_role_final","kwathu_cur_final","kwathu_admin_final","kwathu_customer_final"].forEach(k=>localStorage.removeItem(k));Store.role="";Store.currentUser="";Store.isAdmin=false;Store.page="choose";history.pushState({page:"choose",role:""},"");this.render()},
@@ -112,23 +111,24 @@ previewVideo(){compressedFile=null;const f=mFile.files[0];if(f)videoPreviewBox.i
 async downloadInApp(id){const m=Store.movies.find(x=>x.id===id);if(!m)return alert("Movie not found");
 const c=localStorage.getItem("kwathu_customer_final")||"",paid=isPaid(m,c);
 if(!Security.isFree(m.part)&&!paid)return alert("Pay K500 first - it unlocks all parts");
-if(!m.videoUrl)return alert("No video link");
 Store.busy=true;
-let box=document.getElementById("downloadStatus");
-if(!box){modalContent.innerHTML=`<h3>${Security.sanitize(m.title)} ${m.part}</h3><div id="downloadStatus"></div>`;modal.classList.add("open");box=document.getElementById("downloadStatus")}
-box.innerHTML=`<div class="alert-warn">Downloading ${Security.sanitize(m.title)} ${m.part}<div class="progress"><div class="progress-bar" id="dlBar"></div></div><span id="dlPercent">0%</span></div>`;
+modalContent.innerHTML=`<h2 style="color:#FFD700">${Security.sanitize(m.title)}</h2><p class="muted">${m.part} - Saving offline, do not close</p><div class="progress"><div class="progress-bar" id="dlBar"></div></div><div class="progress-text" id="dlPercent">Starting 0%</div><div id="dlMsg"></div>`;
+modal.classList.add("open");
 try{
 await OfflineDB.open();
-const old=await OfflineDB.get(id);
-if(old&&old.blob&&old.blob.size>1000){box.innerHTML="<div class='alert'>Already saved. Tap Saved below, then Play Offline</div>";Store.busy=false;return}
-const blob=await new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open("GET",m.videoUrl);x.responseType="blob";
-x.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);const b=document.getElementById("dlBar"),t=document.getElementById("dlPercent");if(b)b.style.width=p+"%";if(t)t.innerText=p+"% ("+(e.loaded/1048576).toFixed(1)+"MB)"}};
-x.onload=()=>x.status>=200&&x.status<300?res(x.response):rej(new Error("Server "+x.status));
-x.onerror=()=>rej(new Error("Network / CORS"));x.send()});
-if(!blob||blob.size<1000)throw new Error("Empty file");
-await OfflineDB.save(id,{id,title:m.title,part:m.part,blob:blob.type?blob:new Blob([blob],{type:"video/mp4"}),size:blob.size,customerPhone:paid?paid.from:(c||"FREE"),savedAt:Date.now()});
-box.innerHTML=`<div class="alert">Saved ${(blob.size/1048576).toFixed(1)}MB. Tap Saved below, then Play Offline</div>`;
-}catch(e){box.innerHTML="<div class='alert-error'>Download failed: "+e.message+"</div>"}
+const r=await fetch(m.videoUrl);
+if(!r.ok)throw new Error("Server "+r.status);
+const total=+r.headers.get("Content-Length")||0,reader=r.body.getReader();
+let got=0,ch=[];
+while(true){const{done,value}=await reader.read();if(done)break;ch.push(value);got+=value.length;
+const p=total?Math.round(got/total*100):0;
+dlBar.style.width=p+"%";dlPercent.innerText=p+"%  "+(got/1048576).toFixed(1)+"MB"+(total?" / "+(total/1048576).toFixed(1)+"MB":"")}
+const blob=new Blob(ch,{type:"video/mp4"});
+if(blob.size<1000)throw new Error("Empty file");
+await OfflineDB.save(id,{id,title:m.title,part:m.part,blob,size:blob.size,customerPhone:paid?paid.from:(c||"FREE"),savedAt:Date.now()});
+dlPercent.innerText="100%";
+dlMsg.innerHTML=`<div class="alert">Saved ${(blob.size/1048576).toFixed(1)}MB</div><button class="btn-yellow" style="width:100%" onclick="App.closeModal();App.setPage('downloads')">Open Saved Movies</button>`;
+}catch(e){dlMsg.innerHTML="<div class='alert-error'>Failed: "+e.message+"</div>"}
 Store.busy=false},
 async refreshDownloads(){try{await OfflineDB.open();Store.downloads=(await OfflineDB.getAll()).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));
 const el=document.getElementById("downloadList");if(!el)return;
@@ -164,7 +164,7 @@ await db.collection("movies").add({title,part:mPart.value,desc:Security.sanitize
 compressedFile=null;Store.busy=false;alert("Live");this.render()}catch(e){Store.busy=false;uploadStatus.innerHTML="<div class='alert-error'>"+e.message+"</div>";sellBtn.disabled=false}},
 async deleteMovie(id){if(confirm("Delete?"))await db.collection("movies").doc(id).delete()},
 openMovie(id){const m=Store.movies.find(x=>x.id===id),free=Security.isFree(m.part),c=localStorage.getItem("kwathu_customer_final")||"",paid=isPaid(m,c);Store.busy=true;
-modalContent.innerHTML=`<h2 style="color:#FFD700">${Security.sanitize(m.title)}</h2><p class="muted">${m.part} · ${Security.sanitize(m.ownerName||"")} · <span class="time">${timeAgo(m.createdAt)}</span></p>`+((free||paid)&&m.videoUrl?`<div class="video-wrap"><div class="watermark">KWATHU ${paid?Security.sanitize(paid.from):"FREE"}</div><video controls playsinline preload="metadata" controlsList="nodownload" disablePictureInPicture oncontextmenu="return false" src="${m.videoUrl}"></video></div><div id="downloadStatus"></div><button class="btn-green" style="width:100%;margin-top:10px" onclick="App.downloadInApp('${m.id}')">${I.download} Save Offline</button>`:`<div class="video-box">${I.lock}<p>K500 unlocks all parts</p></div><div class="pay-box"><p class="muted">Airtel ${Security.sanitize(m.ownerName)}</p><p class="pay-number">${Security.sanitize(m.transAirtel)}</p><p class="muted">Mpamba</p><p class="pay-number">${Security.sanitize(m.transMpamba)}</p></div><select id="payMethod"><option>Airtel Money</option><option>TNM Mpamba</option></select><input id="payPhone" placeholder="Your phone" value="${c}"><label>Proof</label><input id="payProof" type="file" accept="image/*"><button class="btn-yellow" style="width:100%" onclick="App.submitMoviePayment('${m.id}')">${I.check} I paid K500</button>`);
+modalContent.innerHTML=`<h2 style="color:#FFD700">${Security.sanitize(m.title)}</h2><p class="muted">${m.part} · ${Security.sanitize(m.ownerName||"")} · <span class="time">${timeAgo(m.createdAt)}</span></p>`+((free||paid)&&m.videoUrl?`<div class="video-wrap"><div class="watermark">KWATHU ${paid?Security.sanitize(paid.from):"FREE"}</div><video controls playsinline preload="metadata" controlsList="nodownload" disablePictureInPicture oncontextmenu="return false" src="${m.videoUrl}"></video></div><button class="btn-green" style="width:100%;margin-top:10px" onclick="App.downloadInApp('${m.id}')">${I.download} Save Offline</button>`:`<div class="video-box">${I.lock}<p>K500 unlocks all parts</p></div><div class="pay-box"><p class="muted">Airtel ${Security.sanitize(m.ownerName)}</p><p class="pay-number">${Security.sanitize(m.transAirtel)}</p><p class="muted">Mpamba</p><p class="pay-number">${Security.sanitize(m.transMpamba)}</p></div><select id="payMethod"><option>Airtel Money</option><option>TNM Mpamba</option></select><input id="payPhone" placeholder="Your phone" value="${c}"><label>Proof</label><input id="payProof" type="file" accept="image/*"><button class="btn-yellow" style="width:100%" onclick="App.submitMoviePayment('${m.id}')">${I.check} I paid K500</button>`);
 modal.classList.add("open");history.pushState({page:Store.page,role:Store.role,modal:true},"")},
 async submitMoviePayment(id){const p=payPhone.value.trim();if(!Security.isPhone(p))return alert("Phone");const m=Store.movies.find(x=>x.id===id);
 await db.collection("payments").add({type:"movie",movieId:id,movieTitle:m.title,from:p,to:m.owner,amount:500,method:payMethod.value,proof:payProof.files[0]?await compressImage(payProof.files[0]):"",status:"pending_translator",date:new Date().toLocaleString(),createdAt:Date.now()});
@@ -175,14 +175,13 @@ adminLogin(){if(adminPin.value===CONFIG.adminPin){localStorage.setItem("kwathu_a
 async approveTranslator(p){await db.collection("translators").doc(p).update({status:"approved",approvedUntil:Date.now()+30*86400000})},
 async rejectTranslator(p){await db.collection("translators").doc(p).update({status:"rejected"})},
 async approveRenew(i){const p=Store.payments[i];await db.collection("payments").doc(p.id).update({status:"approved"});await db.collection("translators").doc(p.from).update({status:"approved",approvedUntil:Date.now()+30*86400000})}};
-
 const Components={
 ChooseRole:()=>`<div class="container"><div class="role-card" onclick="App.setRole('customer')">${I.play}<h2>Fan</h2><p class="muted">Part 1 FREE · K500 unlocks all parts</p></div><div class="role-card" onclick="App.setRole('translator')">${I.mic}<h2>Translator</h2><p class="muted">K3,000/30 days</p></div><div class="role-card" onclick="App.setRole('admin')">${I.shield}<h2>Admin</h2></div></div>`,
 movieCards(){const list=Store.movies.filter(m=>m.status==="approved"&&m.title.toLowerCase().includes(Store.search.toLowerCase())).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
 return list.length?list.map(m=>`<div class="card">${m.poster?`<img class="preview" loading="lazy" src="${m.poster}">`:`<div class="poster">${Security.sanitize(m.title)}</div>`}<div class="card-body"><h3>${Security.sanitize(m.title)}</h3><p class="muted">${m.part} · ${Security.sanitize(m.ownerName||"")}</p><p class="time">${timeAgo(m.createdAt)}</p><button class="btn-yellow" style="width:100%;margin-top:8px" onclick="App.openMovie('${m.id}')">${Security.isFree(m.part)?I.play+" Watch FREE":I.lock+" Watch K500 all parts"}</button><button class="btn-outline" style="width:100%;margin-top:6px" onclick="App.downloadInApp('${m.id}')">${I.download} Save Offline</button></div></div>`).join(""):"<p class='muted'>No movies</p>"},
 Home(){const c=localStorage.getItem("kwathu_customer_final")||"";
 return `<div class="container">${c?`<div class="alert">${c} <a href="#" onclick="localStorage.removeItem('kwathu_customer_final');App.render();return false">Logout</a></div>`:`<div class="box"><h3>Fan</h3><input id="custName" placeholder="Name"><input id="custPhone" placeholder="Phone"><input id="custPass" type="password" placeholder="Password"><button class="btn-yellow" style="width:100%" onclick="App.registerCustomer()">Register</button><div id="custMsg"></div><input id="custLoginPhone" placeholder="Phone"><input id="custLoginPass" type="password" placeholder="Password"><button class="btn-outline" style="width:100%" onclick="App.loginCustomer()">Login</button><div id="custLoginMsg"></div></div>`}
-<button class="btn-green" style="width:100%;margin:8px 0" onclick="App.setPage('downloads')">${I.download} My Saved Movies - Watch Offline</button><div id="downloadStatus"></div>
+<button class="btn-green" style="width:100%;margin:8px 0" onclick="App.setPage('downloads')">${I.download} My Saved Movies - Watch Offline</button>
 <div class="chat-box"><h3>Fans Chat</h3><div id="chatList"></div><div class="chat-row"><input id="chatInput" maxlength="120" placeholder="Write message..." onkeydown="if(event.key==='Enter')App.sendChat()"><button class="btn-yellow" onclick="App.sendChat()">Send</button></div></div>
 <div class="searchbar">${I.search}<input placeholder="Search" oninput="App.search(this.value)"></div><div class="grid" id="movieGrid">${this.movieCards()}</div></div>`},
 Downloads:()=>`<div class="container"><h2>${I.download} Saved Movies</h2><p class="muted">Watch without data. Tap Play Offline</p><div id="downloadList">Loading</div></div>`,
